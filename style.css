@@ -1,32 +1,113 @@
-body {
-  font-family: system-ui, sans-serif;
-  margin: 2rem;
-  background: #f6f7f9;
+*,
+*::after,
+*::before {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
 }
-#search {
-  padding: 0.6rem;
+
+body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 1rem;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+.round-tracker {
+  display: flex;
+  justify-content: center;
+  margin: 1rem 0;
+  gap: 0.25rem;
+}
+
+.round-dot {
+  display: grid;
+  place-items: center;
+  border: 1px solid black;
+  border-radius: 50%;
+  width: 30px;
+  height: 30px;
+}
+
+.round-dot.current {
+  background: #3b82f6;
+  color: white;
+}
+.round-dot.done {
+  opacity: 0.5;
+}
+
+#flag-frame {
+  width: 320px;
+  aspect-ratio: 3 / 2; /* the most common flag ratio */
+  display: grid;
+  place-items: center;
+}
+
+#flag {
+  width: 100%;
+  height: 100%;
+  object-fit: contain; /* scale to fit, keep proportions, never crop */
+  filter: drop-shadow(0 0 1px rgba(0, 0, 0, 0.4));
+}
+
+.flag-answers-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
   width: 100%;
   max-width: 320px;
-  margin-bottom: 1rem;
+  padding: 0 1rem;
 }
-.grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
-  gap: 1rem;
-}
-.card {
-  background: #fff;
-  border-radius: 8px;
-  padding: 0.75rem;
-  text-align: center;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
-}
-.card img {
+
+#answers {
+  list-style-type: none;
   width: 100%;
-  aspect-ratio: 4 / 3;
-  object-fit: contain;
 }
-.card p {
-  margin: 0.5rem 0 0;
-  font-size: 0.9rem;
+
+.answer {
+  padding: 0.5rem 1rem;
+  border: 1px solid black;
+  border-radius: 5px;
+  margin: 0.25rem;
+  cursor: pointer;
+}
+
+.answer.incorrect {
+  background-color: rgb(255, 131, 131);
+}
+
+.answer.incorrect:hover {
+  background-color: rgb(255, 131, 131);
+}
+
+.answer.correct {
+  background-color: rgb(0, 225, 165);
+}
+
+.answer.correct:hover {
+  background-color: rgb(0, 225, 165);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .answer:hover {
+    background-color: lightgoldenrodyellow;
+  }
+}
+
+#play-again {
+  padding: 0.5rem 1rem;
+}
+
+@media (min-width: 768px) {
+  .flag-answers-container {
+    flex-direction: row;
+    max-width: 800px;
+    gap: 2rem;
+  }
+
+  #answers {
+    flex: 1;
+  }
 }
