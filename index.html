@@ -8,9 +8,26 @@
   </head>
   <body>
     <h1>Flag Game</h1>
-    <input id="search" type="text" placeholder="Search countries..." />
+    <div class="round-tracker">
+      <span class="round-dot">1</span>
+      <span class="round-dot">2</span>
+      <span class="round-dot">3</span>
+      <span class="round-dot">4</span>
+      <span class="round-dot">5</span>
+      <span class="round-dot">6</span>
+      <span class="round-dot">7</span>
+      <span class="round-dot">8</span>
+      <span class="round-dot">9</span>
+      <span class="round-dot">10</span>
+    </div>
+    <div class="flag-answers-container">
+      <div id="flag-frame">
+        <img id="flag" alt="Flag to guess" />
+      </div>
+      <ul id="answers"></ul>
+    </div>
     <p id="status">Loading…</p>
-    <div id="grid" class="grid"></div>
+    <button id="play-again" hidden>Play Again</button>
     <script src="app.js"></script>
   </body>
 </html>
