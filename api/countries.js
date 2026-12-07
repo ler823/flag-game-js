@@ -34,8 +34,12 @@ export async function GET(request) {
     status: apiRes.status,
     headers: {
       "Content-Type": "application/json",
-      // Vercel's CDN caches the response for a day, so most visits don't use up your quota
-      "Cache-Control": "s-maxage=86400, stale-while-revalidate=3600",
+      // Successful responses are cached by Vercel's CDN for a day, so most visits
+      // don't use up your quota. Errors are never cached, so a temporary upstream
+      // failure or a bad key doesn't keep the game broken for a whole day.
+      "Cache-Control": apiRes.ok
+        ? "s-maxage=86400, stale-while-revalidate=3600"
+        : "no-store",
     },
   });
 }
