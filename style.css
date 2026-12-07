@@ -6,18 +6,54 @@
   box-sizing: border-box;
 }
 
-body {
+body,
+main {
   display: flex;
   flex-direction: column;
   align-items: center;
   padding: 1rem;
   font-family: Arial, Helvetica, sans-serif;
+  background: white;
+  color: black;
+}
+
+main {
+  padding: 0;
+  width: 100%;
+}
+
+/* Hidden on screen but still read by screen readers */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+}
+
+/* A clear outline for keyboard users (mouse clicks don't trigger it) */
+button:focus-visible {
+  outline: 3px solid #2563eb;
+  outline-offset: 2px;
 }
 
 .round-tracker {
-  display: flex;
-  justify-content: center;
   margin: 1rem 0;
+}
+
+.round-dots {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
   gap: 0.25rem;
 }
 
@@ -30,16 +66,21 @@ body {
   height: 30px;
 }
 
+/* White on #2563eb is 5.17:1, above the 4.5:1 WCAG AA minimum */
 .round-dot.current {
-  background: #3b82f6;
+  background: #2563eb;
+  border-color: #2563eb;
   color: white;
 }
+/* Solid gray instead of opacity: #555 on white is 7.46:1 */
 .round-dot.done {
-  opacity: 0.5;
+  color: #555;
+  border-color: #555;
 }
 
 #flag-frame {
-  width: 320px;
+  width: 100%;
+  max-width: 320px; /* shrinks on narrow screens instead of scrolling sideways */
   aspect-ratio: 3 / 2; /* the most common flag ratio */
   display: grid;
   place-items: center;
@@ -67,18 +108,29 @@ body {
 }
 
 .answer {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+  background: white;
+  text-align: left;
   padding: 0.5rem 1rem;
   border: 1px solid black;
   border-radius: 5px;
-  margin: 0.25rem;
+  margin: 0.25rem 0;
   cursor: pointer;
 }
 
-.answer.incorrect {
-  background-color: rgb(255, 131, 131);
+/* After answering, the buttons are disabled but should stay fully readable */
+.answer:disabled {
+  cursor: default;
 }
 
-.answer.incorrect:hover {
+.answer-icon {
+  font-weight: bold;
+}
+
+.answer.incorrect {
   background-color: rgb(255, 131, 131);
 }
 
@@ -86,18 +138,23 @@ body {
   background-color: rgb(0, 225, 165);
 }
 
-.answer.correct:hover {
-  background-color: rgb(0, 225, 165);
-}
-
 @media (hover: hover) and (pointer: fine) {
-  .answer:hover {
+  .answer:not(:disabled):hover {
     background-color: lightgoldenrodyellow;
   }
 }
 
+#status {
+  margin-top: 1rem;
+  min-height: 1.2em; /* keeps the layout from jumping when the message clears */
+  text-align: center;
+}
+
+#next,
 #play-again {
+  margin-top: 0.75rem;
   padding: 0.5rem 1rem;
+  cursor: pointer;
 }
 
 @media (min-width: 768px) {

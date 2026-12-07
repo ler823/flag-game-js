@@ -4,6 +4,8 @@ const flagImg = document.getElementById("flag");
 const loadingStatus = document.getElementById("status");
 const dots = document.querySelectorAll(".round-dot");
 const playAgainBtn = document.getElementById("play-again");
+const nextBtn = document.getElementById("next");
+const roundLabel = document.getElementById("round-label");
 
 let allCountries = [];
 let preloaded = [];
@@ -123,29 +125,38 @@ async function init() {
   }
 }
 
-function startGame() {
+// moveFocus is false on page load (don't yank focus before the user does anything)
+// and true when the user starts a new game with Play Again.
+function startGame(moveFocus = false) {
   flagFrame.style.display = "block";
   flagImg.hidden = false;
   loadingStatus.textContent = "";
   playAgainBtn.hidden = true;
-  correctCountries = pickRandom(allCountries, 10);
+  nextBtn.hidden = true;
+  correctCountries = pickRandom(allCountries, TOTAL_ROUNDS);
   preloaded = correctCountries.map(preloadFlag); // array of promises
   round = 0;
   score = 0;
-  generateRound();
+  generateRound(moveFocus);
 }
 
 function updateRoundTracker(index) {
-  // index 0–9
+  // index 1–10; the dots are visual only, so screen readers get roundLabel instead
   dots.forEach((dot, i) => {
     dot.classList.toggle("current", i + 1 === index);
     dot.classList.toggle("done", i + 1 < index);
   });
+  roundLabel.textContent =
+    index <= TOTAL_ROUNDS
+      ? `Round ${index} of ${TOTAL_ROUNDS}: which country does this flag belong to?`
+      : "Game over";
 }
 
-async function generateRound() {
+async function generateRound(moveFocus = false) {
   selectionMade = false;
   answers.replaceChildren();
+  nextBtn.hidden = true;
+  loadingStatus.textContent = "";
   updateRoundTracker(round + 1);
   flagImg.style.visibility = "hidden";
 
@@ -170,6 +181,10 @@ async function generateRound() {
 
   const others = allCountries.filter((c) => c !== correct);
   renderAnswers(correct, pickRandom(others, 3));
+
+  // Put keyboard/screen reader users on the new choices instead of leaving
+  // focus on the (now hidden) Next or Play Again button.
+  if (moveFocus) answers.querySelector("button").focus();
 }
 
 const failedCountries = new Set();
@@ -190,42 +205,65 @@ function renderAnswers(correct, incorrect) {
 
 function generateButtons(correct, incorrect) {
   const countries = [correct, ...incorrect];
-  const answerButtons = countries.map((c) => {
-    const li = document.createElement("li");
-    li.addEventListener("click", (e) =>
-      selectAnswer(e, correct, answerButtons),
+  const choices = countries.map((country) => {
+    // A real <button> is focusable, works with Enter/Space and is announced as a button
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "answer";
+    button.textContent = country.names.common;
+    button.addEventListener("click", () =>
+      selectAnswer(button, country, correct, choices),
     );
-    li.classList.add("answer");
-    li.textContent = c.names.common;
-    return li;
+    return { button, country };
   });
-  return shuffle(answerButtons);
+  return shuffle(choices.map((c) => c.button));
 }
 
-function selectAnswer(e, correct, choices) {
+// Prepends a ✓ or ✗ so the result isn't shown by color alone.
+// The symbol is hidden from screen readers, which hear the status message instead.
+function markChoice(button, symbol) {
+  const icon = document.createElement("span");
+  icon.className = "answer-icon";
+  icon.setAttribute("aria-hidden", "true");
+  icon.textContent = symbol;
+  button.prepend(icon);
+}
+
+function selectAnswer(selected, chosen, correct, choices) {
   if (selectionMade) return;
   selectionMade = true;
-  const selected = e.currentTarget;
 
-  if (selected.textContent === correct.names.common) {
+  const isCorrect = chosen === correct;
+  if (isCorrect) {
     score++;
   } else {
     selected.classList.add("incorrect");
+    markChoice(selected, "✗");
   }
 
-  choices.forEach((choice) => {
-    if (choice.textContent === correct.names.common) {
-      choice.classList.add("correct");
+  choices.forEach(({ button, country }) => {
+    if (country === correct) {
+      button.classList.add("correct");
+      markChoice(button, "✓");
     }
+    button.disabled = true; // the round is decided; stop the choices looking clickable
   });
 
-  setTimeout(nextRound, 1200);
+  // role="status" announces this to screen readers
+  loadingStatus.textContent = isCorrect
+    ? `Correct! It's ${correct.names.common}.`
+    : `Not quite. It's ${correct.names.common}.`;
+
+  // Wait for the player instead of advancing on a timer
+  nextBtn.textContent = round + 1 < TOTAL_ROUNDS ? "Next" : "See score";
+  nextBtn.hidden = false;
+  nextBtn.focus();
 }
 
 function nextRound() {
   round++;
   if (round < TOTAL_ROUNDS) {
-    generateRound();
+    generateRound(true);
   } else {
     endGame();
   }
@@ -234,11 +272,16 @@ function nextRound() {
 function endGame() {
   flagFrame.style.display = "none";
   flagImg.hidden = true;
+  nextBtn.hidden = true;
   updateRoundTracker(TOTAL_ROUNDS + 1); // marks every dot as done
   answers.replaceChildren();
   loadingStatus.textContent = `You scored ${score}/${TOTAL_ROUNDS}`;
   playAgainBtn.hidden = false;
+  playAgainBtn.focus();
 }
 
-playAgainBtn.addEventListener("click", startGame);
+// Registered once here; adding it in endGame() stacked a new listener every game
+playAgainBtn.addEventListener("click", () => startGame(true));
+nextBtn.addEventListener("click", nextRound);
+
 init();
