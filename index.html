@@ -7,27 +7,36 @@
     <link rel="stylesheet" href="style.css" />
   </head>
   <body>
-    <h1>Flag Game</h1>
-    <div class="round-tracker">
-      <span class="round-dot">1</span>
-      <span class="round-dot">2</span>
-      <span class="round-dot">3</span>
-      <span class="round-dot">4</span>
-      <span class="round-dot">5</span>
-      <span class="round-dot">6</span>
-      <span class="round-dot">7</span>
-      <span class="round-dot">8</span>
-      <span class="round-dot">9</span>
-      <span class="round-dot">10</span>
-    </div>
-    <div class="flag-answers-container">
-      <div id="flag-frame">
-        <img id="flag" alt="Flag to guess" />
+    <main>
+      <h1>Flag Game</h1>
+      <div class="round-tracker">
+        <!-- Visual progress only; screen readers use #round-label instead -->
+        <div class="round-dots" aria-hidden="true">
+          <span class="round-dot">1</span>
+          <span class="round-dot">2</span>
+          <span class="round-dot">3</span>
+          <span class="round-dot">4</span>
+          <span class="round-dot">5</span>
+          <span class="round-dot">6</span>
+          <span class="round-dot">7</span>
+          <span class="round-dot">8</span>
+          <span class="round-dot">9</span>
+          <span class="round-dot">10</span>
+        </div>
       </div>
-      <ul id="answers"></ul>
-    </div>
-    <p id="status">Loading…</p>
-    <button id="play-again" hidden>Play Again</button>
+      <div class="flag-answers-container">
+        <!-- Starts as a skeleton; the image stays hidden until a flag has loaded -->
+        <div id="flag-frame" class="loading">
+          <img id="flag" alt="Flag to guess" hidden />
+        </div>
+        <!-- Screen readers hear the group's label when focus moves into the choices -->
+        <div id="answers" role="group" aria-labelledby="round-label"></div>
+      </div>
+      <p id="round-label" class="visually-hidden"></p>
+      <p id="status" role="status">Loading flags…</p>
+      <button id="next" type="button" hidden>Next</button>
+      <button id="play-again" type="button" hidden>Play Again</button>
+    </main>
     <script src="app.js"></script>
   </body>
 </html>
