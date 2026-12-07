@@ -100,7 +100,32 @@ async function fetchAllCountries() {
   return all;
 }
 
+// Shows gray placeholder shapes for the flag and the 4 answers while something loads,
+// so the layout doesn't jump and no empty/broken image is ever drawn.
+function setLoading(isLoading) {
+  flagFrame.classList.toggle("loading", isLoading);
+  flagImg.hidden = isLoading;
+  if (isLoading) {
+    const placeholders = Array.from({ length: 4 }, () => {
+      const bar = document.createElement("div");
+      bar.className = "answer skeleton";
+      bar.setAttribute("aria-hidden", "true"); // decorative; not focusable
+      return bar;
+    });
+    answers.replaceChildren(...placeholders);
+  }
+}
+
+// Used when loading fails: drop the skeleton so it doesn't sit next to the error
+function showLoadError(message) {
+  setLoading(false);
+  answers.replaceChildren();
+  flagFrame.style.display = "none";
+  loadingStatus.textContent = message;
+}
+
 async function init() {
+  setLoading(true);
   const cached = readCache();
   if (cached) {
     allCountries = cached;
@@ -121,15 +146,14 @@ async function init() {
     startGame();
   } catch (err) {
     console.log(err);
-    loadingStatus.textContent = `Couldn't load countries: ${err.message}`;
+    showLoadError(`Couldn't load countries: ${err.message}`);
   }
 }
 
 // moveFocus is false on page load (don't yank focus before the user does anything)
 // and true when the user starts a new game with Play Again.
 function startGame(moveFocus = false) {
-  flagFrame.style.display = "block";
-  flagImg.hidden = false;
+  flagFrame.style.display = ""; // back to the stylesheet's layout
   loadingStatus.textContent = "";
   playAgainBtn.hidden = true;
   nextBtn.hidden = true;
@@ -154,11 +178,10 @@ function updateRoundTracker(index) {
 
 async function generateRound(moveFocus = false) {
   selectionMade = false;
-  answers.replaceChildren();
+  setLoading(true);
   nextBtn.hidden = true;
   loadingStatus.textContent = "";
   updateRoundTracker(round + 1);
-  flagImg.style.visibility = "hidden";
 
   let img = await preloaded[round];
 
@@ -166,8 +189,7 @@ async function generateRound(moveFocus = false) {
   while (!img) {
     const replacement = pickReplacement();
     if (!replacement) {
-      loadingStatus.textContent =
-        "Couldn't load enough flags. Try again later.";
+      showLoadError("Couldn't load enough flags. Try again later.");
       return;
     }
     correctCountries[round] = replacement;
@@ -177,7 +199,7 @@ async function generateRound(moveFocus = false) {
 
   const correct = correctCountries[round];
   flagImg.src = img.src; // whichever URL actually worked (SVG or PNG)
-  flagImg.style.visibility = "visible";
+  setLoading(false);
 
   const others = allCountries.filter((c) => c !== correct);
   renderAnswers(correct, pickRandom(others, 3));
@@ -271,7 +293,6 @@ function nextRound() {
 
 function endGame() {
   flagFrame.style.display = "none";
-  flagImg.hidden = true;
   nextBtn.hidden = true;
   updateRoundTracker(TOTAL_ROUNDS + 1); // marks every dot as done
   answers.replaceChildren();

@@ -93,6 +93,38 @@ button:focus-visible {
   filter: drop-shadow(0 0 1px rgba(0, 0, 0, 0.4));
 }
 
+/* Loading skeleton: gray shapes the size of the flag and the answers, with a soft shimmer */
+#flag-frame.loading,
+.answer.skeleton {
+  border-radius: 5px;
+  background: linear-gradient(90deg, #e5e7eb 25%, #f3f4f6 50%, #e5e7eb 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s ease-in-out infinite;
+}
+
+.answer.skeleton {
+  /* same box as a real answer (text line + padding + border) so nothing shifts */
+  height: calc(1.15em + 1rem + 2px);
+  border: none;
+  cursor: default;
+}
+
+@keyframes shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #flag-frame.loading,
+  .answer.skeleton {
+    animation: none;
+  }
+}
+
 .flag-answers-container {
   display: flex;
   flex-direction: column;
@@ -139,7 +171,7 @@ button:focus-visible {
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .answer:not(:disabled):hover {
+  .answer:not(:disabled):not(.skeleton):hover {
     background-color: lightgoldenrodyellow;
   }
 }
