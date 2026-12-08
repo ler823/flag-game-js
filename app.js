@@ -19,13 +19,14 @@ let score = 0;
 const CACHE_KEY = "flag-quiz-countries-v1";
 const CACHE_MAX_AGE = 7 * 24 * 60 * 60 * 1000; // 7 days, in milliseconds
 
-function readCache() {
+// ignoreAge: accept an expired copy too (used when the API is down or out of quota)
+function readCache({ ignoreAge = false } = {}) {
   try {
     const raw = localStorage.getItem(CACHE_KEY);
     if (!raw) return null; // nothing saved yet
 
     const { savedAt, countries } = JSON.parse(raw);
-    if (Date.now() - savedAt > CACHE_MAX_AGE) return null; // too old
+    if (!ignoreAge && Date.now() - savedAt > CACHE_MAX_AGE) return null; // too old
     if (!Array.isArray(countries)) return null; // corrupted
 
     return countries;
@@ -145,8 +146,29 @@ async function init() {
     loadingStatus.textContent = "";
     startGame();
   } catch (err) {
-    console.log(err);
-    showLoadError(`Couldn't load countries: ${err.message}`);
+    console.warn("Country API failed, using a fallback list:", err);
+    const fallback = readCache({ ignoreAge: true }) ?? (await fetchSnapshot());
+    if (fallback) {
+      // Not written to the cache, so the next visit tries the API again
+      allCountries = fallback;
+      loadingStatus.textContent = "";
+      startGame();
+    } else {
+      showLoadError(`Couldn't load countries: ${err.message}`);
+    }
+  }
+}
+
+// countries.json is a bundled copy of the list, for when the API is unavailable
+// (e.g. the REST Countries quota has run out). Returns null if it can't be loaded.
+async function fetchSnapshot() {
+  try {
+    const res = await fetch("/countries.json");
+    if (!res.ok) return null;
+    const countries = await res.json();
+    return Array.isArray(countries) && countries.length ? countries : null;
+  } catch {
+    return null;
   }
 }
 

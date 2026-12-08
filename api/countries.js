@@ -1,21 +1,21 @@
 const PAGE_SIZE = 100;
-const MAX_OFFSET = 500; // ~250 countries exist, so real requests never go past 200
+
+// The only URLs this route answers. ~250 countries exist, so the game needs
+// just these three pages. Every other query (extra params, "1e2", "0100", no
+// query at all) would be a new, uncached URL that hits the upstream API with
+// our key, so it is rejected. If the list ever grows past 300, the client's
+// request for ?offset=300 fails and it falls back to countries.json.
+const ALLOWED_QUERIES = new Map([
+  ["?offset=0", 0],
+  ["?offset=100", 100],
+  ["?offset=200", 200],
+]);
 
 export async function GET(request) {
   const url = new URL(request.url);
-  const raw = url.searchParams.get("offset") ?? "0";
-  const offset = Number(raw);
+  const offset = ALLOWED_QUERIES.get(url.search);
 
-  // Only allow page boundaries (0, 100, 200, ...) so every valid URL is one the
-  // CDN can cache; arbitrary offsets would each hit the upstream API with our key.
-  // Extra params or alternate spellings ("1e2", "0100") would also be new,
-  // uncached URLs, so those are rejected too.
-  const onlyOffsetParam = [...url.searchParams.keys()].every((k) => k === "offset");
-  if (
-    !onlyOffsetParam ||
-    url.searchParams.getAll("offset").length > 1 ||
-    String(offset) !== raw || offset < 0 || offset > MAX_OFFSET || offset % PAGE_SIZE !== 0
-  ) {
+  if (offset === undefined) {
     return new Response(JSON.stringify({ error: "Invalid offset" }), {
       status: 400,
       headers: { "Content-Type": "application/json" },
