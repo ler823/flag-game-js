@@ -62,8 +62,8 @@ button:focus-visible {
   place-items: center;
   border: 1px solid black;
   border-radius: 50%;
-  width: 30px;
-  height: 30px;
+  width: 1.875rem;
+  height: 1.875rem;
 }
 
 /* White on #2563eb is 5.17:1, above the 4.5:1 WCAG AA minimum */
@@ -80,7 +80,7 @@ button:focus-visible {
 
 #flag-frame {
   width: 100%;
-  max-width: 320px; /* shrinks on narrow screens instead of scrolling sideways */
+  max-width: 20rem; /* shrinks on narrow screens instead of scrolling sideways */
   aspect-ratio: 3 / 2; /* the most common flag ratio */
   position: relative;
 }
@@ -101,7 +101,7 @@ button:focus-visible {
 /* Loading skeleton: gray shapes the size of the flag and the answers, with a soft shimmer */
 #flag-frame.loading,
 .answer.skeleton {
-  border-radius: 5px;
+  border-radius: 0.3125rem;
   background: linear-gradient(90deg, #e5e7eb 25%, #f3f4f6 50%, #e5e7eb 75%);
   background-size: 200% 100%;
   animation: shimmer 1.4s ease-in-out infinite;
@@ -135,7 +135,7 @@ button:focus-visible {
   flex-direction: column;
   align-items: center;
   width: 100%;
-  max-width: 320px;
+  max-width: 20rem;
   padding: 0 1rem;
 }
 
@@ -153,7 +153,7 @@ button:focus-visible {
   text-align: left;
   padding: 0.5rem 1rem;
   border: 1px solid black;
-  border-radius: 5px;
+  border-radius: 0.3125rem;
   margin: 0.25rem 0;
   cursor: pointer;
 }
@@ -197,11 +197,20 @@ button:focus-visible {
 @media (min-width: 768px) {
   .flag-answers-container {
     flex-direction: row;
-    max-width: 800px;
+    max-width: 50rem;
     gap: 2rem;
   }
 
   #answers {
     flex: 1;
+  }
+}
+
+/* On large screens, scale the whole game up 1.5x (same look as 150% browser zoom).
+   Every size above is in rem, so it all grows together. 1152px = 768px × 1.5, so the
+   side-by-side layout gets the same room it has at 150% zoom. */
+@media (min-width: 1152px) {
+  html {
+    font-size: 150%;
   }
 }
