@@ -82,11 +82,16 @@ button:focus-visible {
   width: 100%;
   max-width: 320px; /* shrinks on narrow screens instead of scrolling sideways */
   aspect-ratio: 3 / 2; /* the most common flag ratio */
-  display: grid;
-  place-items: center;
+  position: relative;
 }
 
+/* Absolutely positioned so the image's box is exactly the frame. With height: 100%
+   on an in-flow child, Safari ignores the aspect-ratio height and sizes the image
+   by width alone, so taller flags (Nepal, square Switzerland/Vatican, near-square
+   Belgium/Niger/Denmark…) spilled over the answers. */
 #flag {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   object-fit: contain; /* scale to fit, keep proportions, never crop */
